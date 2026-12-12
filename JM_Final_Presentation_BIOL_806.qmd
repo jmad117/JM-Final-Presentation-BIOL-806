@@ -1,0 +1,338 @@
+---
+title: "JM_Final_Presentation_BIOL_806"
+format: pdf
+bibliography: references.bib
+---
+
+# Abstract
+
+# Introduction
+
+Marine mammals have had a longstanding and varied historical relationship with humanity. In some human societies, such as the XXX, marine mammals are revered as sacred, while other societies, like the XXX, harvest them as food resources (CITATION). This diverse and complicated relationship also includes vast degrees of exploitation.
+
+In not-so-distant times, great whales were hunted and slaughtered in prodigious quantities for their natural resources. For instance, between the 1700 and 1800s, sail-powered whaling ships harvested around 300,000 sperm whales, and eventually, with the invention of diesel engine ships and explosive harpoons, industrial whalers dramatically increased their slaughter of sperm whales (Cressey, 2015). While the great whales suffered incredible losses to their global populations for their oils, other groups of marine mammals, seals, were also exploited for the valuable resources they provided humanity.
+
+Throughout the 19th to mid-20th centuries, the states of Maine and Massachusetts listed paid bounties for the killing of seals (CITATION). This profoundly decimated harbor seal and gray seal populations along the New England Coast. In 1973, following the passage of the Marine Mammal Protection Act, the first census conducted off the coast of Maine revealed a total of 5,796 harbor seals and 30 gray seals (CITATION). In a more recent census in 2001, along the Maine and New Hampshire coastlines, the presence of 38,014 harbor seals and 1,731 grey seals were discovered (CITATION). As these animals are now protected under the Marine Mammal Protection Act, it is important to continually monitor seal populations to determine the health of their populations.
+
+This present study focuses on the presence of visual seal observations from the Piscataqua River in Maine and New Hampshire, United States. Monitoring their presence within areas where harbor and gray seals were historically extirpated is key for understanding the welfare of their populations. This study aimed to understand the influence of time of day (or when the seals were observed), water temperature, and water height on presence of harbor and gray seals in the Piscataqua River. I hypothesize that more seals will be observed in the morning, when water temperatures are cooler, and water height is higher.
+
+## Research Question:
+
+How does survey time, water temperature, and water height affect the presence of Harbor and Grey Seals?
+
+# Methods
+
+This study used data collected by the Marine Bioacoustics and Behavior Lab at the University of New Hampshire from August 2025 to August 2026. Visual observations of harbor and gray seals, both on land and in the water were recorded. Additionally, air temperature, water temperature, and water height were recorded as well.
+
+To clean this data, the readxl, dplyr, and tidyverse packages were used to create smaller subsets of data. Next, these datasets were used to create figures using functions within ggplot2 that were then analyzed. A XXX was used to conduct a statistical analysis. Results were then analyzed and described within the discussion section.
+
+```{r}
+#Library
+library(tidyverse)
+library(dplyr)
+library(readxl)
+library(lubridate)
+```
+
+```{r}
+#| echo: false
+#Data Inspection
+seal_survey <- read_excel("Seal_Data_2026_Report.xlsx") #Saved a new, renamed version of the raw data
+
+seal_survey 
+
+str(seal_survey) #All data is numerical
+```
+
+## Data Cleaning
+
+```{r}
+#| echo: false
+#Added Harbor Seal and Gray Seals total
+hs_gs_total <- seal_survey %>% 
+  mutate(harbor_seals_total = `Harbor Seals (land)` + `Harbor Seals (water)`, gray_seals_total = `Gray Seals (land)` + `Gray Seals (water)`) %>% 
+  relocate(harbor_seals_total, .after = `Total Seals (combined)`) %>% relocate(gray_seals_total, .after = harbor_seals_total) %>% 
+  select(-`Total Seals (combined)`, -`Total Seals (land)`)
+
+hs_gs_total#Created two new columns for total harbor and gray seals, then removed total land and total combined columns
+```
+
+# Results
+
+##I. Air Temperature
+
+###1) Total Seals influenced by Air Temperature Here, Figure 1 revealed that the majority of seals were observed at air temperatures ranging from 26℉ to 69.7℉. With the most seals being observed specifically between 26℉ and 40.6℉. Less seals were observed between 11.5℉ -26℉ and 69.7℉-84.2℉. With the least number of seals being observed in the latter temperature range.
+
+```{r}
+#| echo: false
+#| label: fig.totalsealsinfluencedbyairtemperature-bar
+#| fig-cap: "Total Number of Seals Observed at Different Air Temperatures"
+air_seals <- hs_gs_total %>% 
+  mutate(temp_bins = cut_interval(`Air Temp (F)`, n = 5)) %>% 
+  group_by(temp_bins) %>% 
+  summarize(total_seals = sum(harbor_seals_total + gray_seals_total)) %>% 
+  ggplot(air_bins, mapping = aes(temp_bins, total_seals))+
+  geom_bar(stat = "identity")+
+  labs(
+    title = 'Total Number of Seals at Different Air Temperatures (F)',
+    x = 'Air Temperature (F)',
+    y = 'Total number of Seals Observed'
+  )
+
+air_seals #Grouped air temperature into distinct bins and plugged the output into ggplot to display presence of harbor and gray seals between different temperature ranges
+```
+
+###2) Harbor Seals Influenced by Air Temp
+
+Here in Figure 2, the total number of harbor seals observed on land and in the water at varying temperatures is illustrated. Far more harbor seals were observed on land when compared to in the water. The most seals observed on land were between 55.1℉ and 69.7℉, while the lowest seals observed on land were between 69.7℉ and 84.2℉. Overall, the number of seals observed in the water was far lower than those observed on land. The most number of seals observed in the water was between 40.6℉ and 55.1℉. The lowest, however, was in between XX℉ and XX℉.
+
+```{r}
+#| echo: false
+
+#Harbor seals longer
+harbor_longer <- hs_gs_total %>% 
+  select(`Harbor Seals (land)`, `Harbor Seals (water)`,`Air Temp (F)`) %>% 
+  pivot_longer(
+    cols = c(`Harbor Seals (land)`, `Harbor Seals (water)`),
+    names_to = 'land_water',
+    values_to = 'number_observed'
+  ) %>% 
+  relocate(land_water, .before = `Air Temp (F)`) %>% 
+  relocate(number_observed, .after = land_water) %>% 
+  mutate(temp_bins = cut_interval(`Air Temp (F)`, n = 5))
+
+harbor_longer #pivoted longer to create new columns with land or water its own column
+
+```
+
+```{r}
+#| echo: false
+#| label: fig.totalharborsealsinfluencedbyairtemperature-bar
+#| fig-cap: "Total Number of Harbor Seals Observed at Different Air Temperatures"
+ggplot(harbor_longer, aes(x = temp_bins, y = number_observed, fill = land_water))+
+         geom_bar(stat = 'identity', position = "dodge")+
+  labs(
+    title = 'Presence of Harbor Seals on Land and Water at Different Air Temperatures',
+    x = 'Air Temperature (F)',
+    y = 'Number of Harbor Seals Observed'
+  )
+```
+
+###3) Gray Seals Influenced by Air Temp
+
+Here in Figure 3, the total number of gray seals observed on land and in the water at varying temperatures is illustrated. Data from this study revealed that gray seals were only observed on land, with only a total of four being observed. Two were observed between temperatures of 55.1℉ and 69.7℉ and two more were observed between temperatures of 69.7℉ and 84.2℉.
+
+```{r}
+#| echo: false
+#| label: fig-totalgraysealsinfluencedbyairtemperature-bar
+#| fig-cap: "Total Number of Gray Seals Observed at Different Air Temperatures"
+#Gray seals longer
+gray_longer <- hs_gs_total %>% 
+  select(`Gray Seals (land)`, `Gray Seals (water)`,`Air Temp (F)`) %>% 
+  pivot_longer(
+    cols = c(`Gray Seals (land)`, `Gray Seals (water)`),
+    names_to = 'land_water',
+    values_to = 'number_observed'
+  ) %>% 
+  relocate(land_water, .before = `Air Temp (F)`) %>% 
+  relocate(number_observed, .after = land_water) %>% 
+  mutate(temp_bins = cut_interval(`Air Temp (F)`, n = 5))
+
+gray_longer 
+
+ggplot(gray_longer, aes(x = temp_bins, y = number_observed, fill = land_water))+
+         geom_bar(stat = 'identity', position = "dodge")+
+  labs(
+    title = 'Presence of Gray Seals on Land and Water at Different Air Temperatures',
+    x = 'Air Temperature (F)',
+    y = 'Number of Gray Seals Observed'
+  )
+```
+
+##II. Water Heights
+
+###4) Total Seals influenced by water height
+
+In Figure 4, the total number of seals observed at between different ranges of water heights in feet is illustrated. The most seals were observed in much shallower waters between 0 feet to 2.79 feet. With the maximum amount of seals being observed specifically between 0.742 feet to 2.79 feet. Much less were observed at water heights between 2.79 feet to 8.95 feet, with the least amount being observed specifically between 2.79 feet and 4.85 feet.
+
+```{r}
+#| echo: false
+#| label: fig-totalsealsinfluencedbywaterheight-bar
+#| fig-cap: "Total Number of Seals Observed at Different Water Heights"
+#Water Height 
+height_seals <- hs_gs_total %>% 
+  mutate(water_height_bins = cut_interval(`Water Height (ft)`, n = 5)) %>% 
+  group_by(water_height_bins) %>% 
+  summarize(total_seals = sum(harbor_seals_total + gray_seals_total)) %>% 
+  ggplot(height_bins, mapping = aes(water_height_bins, total_seals))+
+  geom_bar(stat = "identity")+
+  labs(
+    title = 'Presence of Seals at Different Water Heights in Feet',
+    x = 'Water Height (ft)',
+    y = 'Total number of Seals Observed'
+  )
+
+height_seals#new column for water height in bins and total sum seals column into ggplot
+
+```
+
+###5) Harbor Seals Influenced by Water Height
+Figure 5 illustrates the total number of harbor seals observed between different ranges of water heights. As compared to Figure 3, many more harbor seals were observed on land than water. The most harbor seals were observed between water 0.742 feet to 2.79 feet high. The least amount of harbor seals on land were observed between water 2.79 feet to 4.85 feet high, Regarding seals observed in water, like ones observed on land, the most were observed between heights of 0.742 feet to 2.79 feet. While the lowest amount observed in water was between 2.79 feet and 4.85 feet high. 
+
+```{r}
+#| echo: false
+#| label: fig-totalharborsealsinfluencedbywaterheight-bar
+#| fig-cap: "Total Number of Harbor Seals Observed at Different Water Heights"
+harbor_height <- hs_gs_total %>% 
+  select(`Harbor Seals (land)`, `Harbor Seals (water)`, `Water Height (ft)`) %>% 
+  pivot_longer(
+    cols = c(`Harbor Seals (land)`,`Harbor Seals (water)`),
+    names_to = 'land_water',
+    values_to = 'number_observed'
+  ) %>% 
+  relocate(land_water, .before = (`Water Height (ft)`)) %>% 
+  relocate(number_observed, .after = (land_water)) %>% 
+  mutate(water_bins = cut_interval(`Water Height (ft)`, n = 5))
+  
+
+harbor_height#pivoted harbor seals land and water to land_water and number_observed; relocated them to the first two columns; created a column for water height bins
+
+ggplot(harbor_height, aes(water_bins, number_observed, fill = land_water))+
+  geom_bar(stat = 'identity', position = 'dodge')+
+  labs(
+    title = 'Presence of Harbor Seals on Land and Water at Different Water Heights',
+    x = 'Water Height (ft)',
+    y = 'Number of Harbor Seals Observed'
+  )
+```
+
+###6) Gray Seals influenced by water height
+
+Figure 6 showcases the amount of gray seals observed on land and water between different ranges of water height. As in Figure 3, gray seals were only observed on land with two being observed each between the ranges of 0 feet to 0.742 feet and 0.742 feet to 2.79 feet, respectively. One gray seal was observed on land between the heights of 2.79 feet and 4.85 feet. 
+
+```{r}
+#| echo: false
+#| label: fig-totalgraysealsinfluencedbywaterheight-bar
+#| fig-cap: "Total Number of Gray Seals Observed at Different Water Heights"
+gray_height <- hs_gs_total %>% 
+  select(`Gray Seals (land)`, `Gray Seals (water)`, `Water Height (ft)`) %>% 
+  pivot_longer(
+    cols = c(`Gray Seals (land)`, `Gray Seals (water)`),
+    names_to = 'land_water',
+    values_to = 'number_observed'
+  ) %>% 
+  relocate(land_water, .before = (`Water Height (ft)`)) %>% 
+  relocate(number_observed, .after = (land_water)) %>% 
+  mutate(water_bins = cut_interval(`Water Height (ft)`, n = 5))
+
+gray_height#Pivoted gs land and water names to 'land_water' column and variables that correspond with those columns to 'number_observed' column; added columns for water height bins
+
+ggplot(gray_height, aes(water_bins, number_observed, fill = land_water))+
+  geom_bar(stat = 'identity', position = 'dodge')+
+  labs(
+    title = 'Presence of Gray Seals on Land and Water at Different Water Heights',
+    x = 'Water Height (ft)',
+    y = 'Number of Gray Seals Observed'
+  )
+```
+
+##III. Time of Day Graphs
+
+###7) Total seals influenced by Time of Day
+In Figure 7, the total number of seals observed at different times of day is displayed. Most seals were observed between the hours of 
+
+```{r}
+#| echo: false
+#| label: fig-totalnumberofsealsinfluencedbytimeofday-bar
+#| fig-cap: "Total Number of Seals Influenced by Time of Day"
+#Total number of seals influenced by time of day
+time_seals <- hs_gs_total %>% 
+  mutate(time_bins = cut_interval(`Survey Time`, n = 5)) %>% 
+  group_by(time_bins) %>% 
+  summarize(total_seals = sum(harbor_seals_total + gray_seals_total)) 
+
+time_seals#Cut 'Survey Time' column into 5 distinct bins; created total_seals column and grouped this by the 5 distinct time bins
+
+  ggplot(time_seals, mapping = aes(time_bins, total_seals))+
+  geom_bar(stat = "identity")+
+  labs(
+    title = 'Total Number of Seals at Different Times of Day',
+    x = 'Time of Day',
+    y = 'Total Number of Seals Observed'
+  )#Total Number of Seals at Different Times of Day
+```
+
+###8) Harbor Seals influenced by time of day
+
+```{r}
+#| echo: false
+#| label: fig-totalnumberofharborsealsinfluencedbytimeofday-bar
+#| fig-cap: "Total Number of Harbor Seals Influenced by Time of Day"
+#Harbor seals and time of day
+harbor_time <- hs_gs_total %>% 
+  select(`Harbor Seals (land)`, `Harbor Seals (water)`, `Survey Time`) %>% 
+  pivot_longer(
+    cols = c(`Harbor Seals (land)`,`Harbor Seals (water)`),
+    names_to = 'land_water',
+    values_to = 'number_observed'
+  ) %>% 
+  relocate(land_water, .before = (`Survey Time`)) %>% 
+  relocate(number_observed, .after = (land_water)) %>% 
+  mutate(time_bins = cut_interval(`Survey Time`, n = 5))
+
+harbor_time#Pivoted HS land and water; added columns for time bins
+
+ggplot(harbor_time, aes(time_bins, number_observed, fill = land_water))+
+  geom_bar(stat = 'identity', position = 'dodge')+
+  labs(
+    title = 'Total Number of Harbor Seals Present at Different Times of Day',
+    x = 'Time of Day',
+    y = 'Number of Harbor Seals Observed'
+  )
+```
+
+###9) Gray Seals influenced by time of day
+
+```{r}
+#| echo: false
+#| label: fig-totalnumberofgraysealsinfluencedbytimeofday-bar
+#| fig-cap: "Total Number of Gray Seals Influenced by Time of Day"
+gray_time <- hs_gs_total %>% 
+  select(`Gray Seals (land)`, `Gray Seals (water)`, `Survey Time`) %>% 
+  pivot_longer(
+    cols = c(`Gray Seals (land)`, `Gray Seals (water)`),
+    names_to = 'land_water',
+    values_to = 'number_observed',
+  ) %>% 
+  relocate(land_water, .before = (`Survey Time`)) %>% 
+  relocate(number_observed, .after = (land_water)) %>% 
+  mutate(time_bins = cut_interval(`Survey Time`, n = 5))
+
+gray_time#Pivoted gs land and water names to 'land_water' column and variables that correspond with those columns to 'number_observed' column; added columns for time bins
+
+ggplot(gray_time, aes(time_bins, number_observed, fill = land_water))+
+  geom_bar(stat = 'identity', position = 'dodge')+
+  labs(
+    title = 'Total Number of Gray Seals Present at Different Times of Day',
+    x = 'Time of Day',
+    y = 'Total Number of Gray Seals Observed'
+  )
+```
+
+# Discussion
+Results of this study revealed varying degrees of influence on the presence of total seals, as well as individual seal species. Regarding the impact of air temperature on the presence of total seals, the majority of them were observed between temperatures of 26.℉ and 69.7℉, with the majority of seals observed between the temperatures of 26℉ - 40.6℉. Between the warmest and coldest ranges of the data, the least amount of seals were observed. Likely this is due to XXX
+
+Regarding the influence of air temperature on harbor seals, similar to total seals observed, the majority of them occurred in the mid-range of the data from 26.℉ and 69.7℉. The highest amount was specifically between the ranges of 55.1℉ to 69.7℉. The least were observed higher than this range from 69.7℉ to 84.2℉. Likely, more seals were observed at this range because XXX while less seals were observed here due to XXX. 
+
+
+Only four gray seals were observed, two each within the ranges of 55.1℉ to 69.7℉ and 69.7℉ to 84.2℉, respectively. No gray seals were observed in the water across the duration of this study. Several possibilities exist as to why this is the case. Firstly, as the habitat surveyed was within the Piscataqua River, is not suitable habitat for gray seals as they typically forage and haulout in XXX environments. Therefore, the Piscataqua River may not be suitable habitat for gray seals and thus, fewer of them would be present. Second, another option is that gray seals were not present during the times of data collection. As a result, this data may be insufficient and thus not be truly representative of gray seal presence in the Piscataqua River. 
+
+When examining water height and its relation to total seals, results were much different than when compared to air temperature. The majority of seals were observed between 0 feet and 2.79 feet of water. Within this range, the most were observed between0.742 to 2.79 feet of water. The least amount of seals were observed between 2.79 feet and 4.85 feet of water. 
+
+# Conclusion
+
+# Bibliography
+
+Cressey, D. (2015). World’s whaling slaughter tallied. *Nature*, *519*(7542), 140–141. <https://doi.org/10.1038/519140a>
+
+Lelli, B., Harris, D. E., & Aboueissa, A.-M. (2009). Seal Bounties in Maine and Massachusetts, 1888 to 1962. *Northeastern Naturalist*, *16*(2), 239–254. <https://doi.org/10.1656/045.016.0206>
