@@ -74,10 +74,17 @@ air_seals <- hs_gs_total %>%
   ggplot(air_bins, mapping = aes(temp_bins, total_seals))+
   geom_bar(stat = "identity")+
   labs(
-    title = 'Total Number of Seals at Different Air Temperatures (F)',
-    x = 'Air Temperature (F)',
-    y = 'Total number of Seals Observed'
-  )
+    x = "Air Temperature (°F)",
+    y = "Total Number of Seals Observed"
+  )+
+  scale_x_discrete(labels = c(
+    "[11.5,26]" = "11.5° - 26°",
+    "(26,40.6]" = "26° - 40.6°",
+    "(40.6,55.1]" = "40.6° - 55.1°",
+    "(55.1,69.7]" = "55.1° - 69.7°",
+    "(69.7,84.2]" = "69.7° - 84.2°"))+
+  theme_light()
+
 
 air_seals #Grouped air temperature into distinct bins and plugged the output into ggplot to display presence of harbor and gray seals between different temperature ranges
 ```
@@ -110,12 +117,25 @@ harbor_longer #pivoted longer to create new columns with land or water its own c
 #| label: fig.totalharborsealsinfluencedbyairtemperature-bar
 #| fig-cap: "Total Number of Harbor Seals Observed at Different Air Temperatures"
 ggplot(harbor_longer, aes(x = temp_bins, y = number_observed, fill = land_water))+
-         geom_bar(stat = 'identity', position = "dodge")+
+         geom_bar(stat = 'identity',
+                  position = "dodge")+
   labs(
-    title = 'Presence of Harbor Seals on Land and Water at Different Air Temperatures',
-    x = 'Air Temperature (F)',
-    y = 'Number of Harbor Seals Observed'
-  )
+    title = 'Number of Harbor Seals at Different Air Temperatures',
+    x = 'Air Temperature (°F)',
+    y = 'Number of Harbor Seals Observed',
+    fill = 'Location Observed'
+  )+
+  scale_x_discrete(labels = c(
+    "[11.5,26]" = "11.5° - 26°",
+    "(26,40.6]" = "26° - 40.6°",
+    "(40.6,55.1]" = "40.6° - 55.1°",
+    "(55.1,69.7]" = "55.1° - 69.7°",
+    "(69.7,84.2]" = "69.7° - 84.2°"))+
+  scale_fill_discrete(labels = c(
+    "Harbor Seals (land)" = "Land",
+    "Harbor Seals (water)" = "Water"
+  ))+
+  theme_light()
 ```
 
 ###3) Gray Seals Influenced by Air Temp
@@ -143,10 +163,20 @@ gray_longer
 ggplot(gray_longer, aes(x = temp_bins, y = number_observed, fill = land_water))+
          geom_bar(stat = 'identity', position = "dodge")+
   labs(
-    title = 'Presence of Gray Seals on Land and Water at Different Air Temperatures',
-    x = 'Air Temperature (F)',
+    title = 'Number of Gray Seals at Different Air Temperatures',
+    x = 'Air Temperature (°F)',
     y = 'Number of Gray Seals Observed'
-  )
+  )+scale_x_discrete(labels = c(
+    "[11.5,26]" = "11.5° - 26°",
+    "(26,40.6]" = "26° - 40.6°",
+    "(40.6,55.1]" = "40.6° - 55.1°",
+    "(55.1,69.7]" = "55.1° - 69.7°",
+    "(69.7,84.2]" = "69.7° - 84.2°"))+
+  scale_fill_discrete(labels = c(
+    "Gray Seals (land)" = "Land",
+    "Gray Seals (water)" = "Water"
+  ))+
+  theme_light()
 ```
 
 ##II. Water Heights
@@ -167,17 +197,24 @@ height_seals <- hs_gs_total %>%
   ggplot(height_bins, mapping = aes(water_height_bins, total_seals))+
   geom_bar(stat = "identity")+
   labs(
-    title = 'Presence of Seals at Different Water Heights in Feet',
-    x = 'Water Height (ft)',
-    y = 'Total number of Seals Observed'
-  )
+    title = 'Total Number of Seals at Different Water Heights',
+    x = 'Water Height (Feet)',
+    y = 'Total Number of Seals Observed',
+  )+
+  scale_x_discrete(labels = c(
+    "[-1.31,0.742]" = "0 - 0.742",
+    "(0.742,2.79]" = "0.742 - 2.79",
+    "(2.79,4.85]" = "2.79 - 4.85",
+    "(4.85,6.9]" = "4.85 - 6.90",
+    "(6.9,8.95]" = "6.90 - 8.95"))+
+  theme_light()
+
 
 height_seals#new column for water height in bins and total sum seals column into ggplot
 
 ```
 
-###5) Harbor Seals Influenced by Water Height
-Figure 5 illustrates the total number of harbor seals observed between different ranges of water heights. As compared to Figure 3, many more harbor seals were observed on land than water. The most harbor seals were observed between water 0.742 feet to 2.79 feet high. The least amount of harbor seals on land were observed between water 2.79 feet to 4.85 feet high, Regarding seals observed in water, like ones observed on land, the most were observed between heights of 0.742 feet to 2.79 feet. While the lowest amount observed in water was between 2.79 feet and 4.85 feet high. 
+###5) Harbor Seals Influenced by Water Height Figure 5 illustrates the total number of harbor seals observed between different ranges of water heights. As compared to Figure 3, many more harbor seals were observed on land than water. The most harbor seals were observed between water 0.742 feet to 2.79 feet high. The least amount of harbor seals on land were observed between water 2.79 feet to 4.85 feet high, Regarding seals observed in water, like ones observed on land, the most were observed between heights of 0.742 feet to 2.79 feet. While the lowest amount observed in water was between 2.79 feet and 4.85 feet high.
 
 ```{r}
 #| echo: false
@@ -200,15 +237,27 @@ harbor_height#pivoted harbor seals land and water to land_water and number_obser
 ggplot(harbor_height, aes(water_bins, number_observed, fill = land_water))+
   geom_bar(stat = 'identity', position = 'dodge')+
   labs(
-    title = 'Presence of Harbor Seals on Land and Water at Different Water Heights',
+    title = 'Number of Harbor Seals at Different Water Heights',
     x = 'Water Height (ft)',
-    y = 'Number of Harbor Seals Observed'
-  )
+    y = 'Number of Harbor Seals Observed',
+    fill = 'Location Observed'
+  )+
+  scale_x_discrete(labels = c(
+    "[-1.31,0.742]" = "0 - 0.742",
+    "(0.742,2.79]" = "0.742 - 2.79",
+    "(2.79,4.85]" = "2.79 - 4.85",
+    "(4.85,6.9]" = "4.85 - 6.90",
+    "(6.9,8.95]" = "6.90 - 8.95"))+
+   scale_fill_discrete(labels = c(
+    "Harbor Seals (land)" = "Land",
+    "Harbor Seals (water)" = "Water"
+  ))+
+  theme_light()
 ```
 
 ###6) Gray Seals influenced by water height
 
-Figure 6 showcases the amount of gray seals observed on land and water between different ranges of water height. As in Figure 3, gray seals were only observed on land with two being observed each between the ranges of 0 feet to 0.742 feet and 0.742 feet to 2.79 feet, respectively. One gray seal was observed on land between the heights of 2.79 feet and 4.85 feet. 
+Figure 6 showcases the amount of gray seals observed on land and water between different ranges of water height. As in Figure 3, gray seals were only observed on land with two being observed each between the ranges of 0 feet to 0.742 feet and 0.742 feet to 2.79 feet, respectively. One gray seal was observed on land between the heights of 2.79 feet and 4.85 feet.
 
 ```{r}
 #| echo: false
@@ -230,16 +279,27 @@ gray_height#Pivoted gs land and water names to 'land_water' column and variables
 ggplot(gray_height, aes(water_bins, number_observed, fill = land_water))+
   geom_bar(stat = 'identity', position = 'dodge')+
   labs(
-    title = 'Presence of Gray Seals on Land and Water at Different Water Heights',
-    x = 'Water Height (ft)',
-    y = 'Number of Gray Seals Observed'
-  )
+    title = 'Number of Gray Seals at Different Water Heights',
+    x = 'Water Height (Feet)',
+    y = 'Number of Gray Seals Observed',
+    fill = 'Location Observed'
+  )+
+  scale_x_discrete(labels = c(
+    "[-1.31,0.742]" = "0 - 0.742",
+    "(0.742,2.79]" = "0.742 - 2.79",
+    "(2.79,4.85]" = "2.79 - 4.85",
+    "(4.85,6.9]" = "4.85 - 6.90",
+    "(6.9,8.95]" = "6.90 - 8.95"))+
+   scale_fill_discrete(labels = c(
+    "Gray Seals (land)" = "Land",
+    "Gray Seals (water)" = "Water"
+  ))+
+  theme_light()
 ```
 
 ##III. Time of Day Graphs
 
-###7) Total seals influenced by Time of Day
-In Figure 7, the total number of seals observed at different times of day is displayed. Most seals were observed between the hours of 
+###7) Total seals influenced by Time of Day In Figure 7, the total number of seals observed at different times of day is displayed. Most seals were observed between the hours of
 
 ```{r}
 #| echo: false
@@ -320,14 +380,16 @@ ggplot(gray_time, aes(time_bins, number_observed, fill = land_water))+
 ```
 
 # Discussion
-Results of this study revealed varying degrees of influence on the presence of total seals, as well as individual seal species. Regarding the impact of air temperature on the presence of total seals, the majority of them were observed between temperatures of 26.℉ and 69.7℉, with the majority of seals observed between the temperatures of 26℉ - 40.6℉. Between the warmest and coldest ranges of the data, the least amount of seals were observed. Likely this is due to XXX
 
-Regarding the influence of air temperature on harbor seals, similar to total seals observed, the majority of them occurred in the mid-range of the data from 26.℉ and 69.7℉. The highest amount was specifically between the ranges of 55.1℉ to 69.7℉. The least were observed higher than this range from 69.7℉ to 84.2℉. Likely, more seals were observed at this range because XXX while less seals were observed here due to XXX. 
+Results of this study revealed varying degrees of influence on the presence of total seals abundance, as well as individual seal species. Regarding the impact of air temperature on the presence of total seal abundance, the most were observed between temperatures of 26.℉ and 69.7℉, with the majority being observed specifically between the temperatures of 26℉ - 40.6℉. Between the warmest and coldest ranges of the data, the least amount of seals were observed. Likely this is due to XXX
 
+Regarding the influence of air temperature on harbor seals, similar to the total abundance of seals observed, the majority of them occurred in the mid-temperatures from 26.℉ and 69.7℉. The highest amount was observed between the ranges of 55.1℉ to 69.7℉. The least were observed higher than this range from 69.7℉ to 84.2℉. Likely, more seals were observed at this range because XXX while less seals were observed here due to XXX.
 
-Only four gray seals were observed, two each within the ranges of 55.1℉ to 69.7℉ and 69.7℉ to 84.2℉, respectively. No gray seals were observed in the water across the duration of this study. Several possibilities exist as to why this is the case. Firstly, as the habitat surveyed was within the Piscataqua River, is not suitable habitat for gray seals as they typically forage and haulout in XXX environments. Therefore, the Piscataqua River may not be suitable habitat for gray seals and thus, fewer of them would be present. Second, another option is that gray seals were not present during the times of data collection. As a result, this data may be insufficient and thus not be truly representative of gray seal presence in the Piscataqua River. 
+Only four gray seals were observed, two each within the ranges of 55.1℉ to 69.7℉ and 69.7℉ to 84.2℉, respectively. No gray seals were observed in the water across the duration of this study. Several possibilities exist as to why this is the case. Firstly, as the habitat surveyed was within the Piscataqua River, is possible that this is not suitable habitat for gray seals as they typically forage and haulout in XXX environments. Therefore, fewer of them would be present here. Another potential hypothesis is that gray seals were not present during the times of data collection. As a result, this data might be insufficient and thus not be truly representative of gray seal presence in the Piscataqua River.
 
-When examining water height and its relation to total seals, results were much different than when compared to air temperature. The majority of seals were observed between 0 feet and 2.79 feet of water. Within this range, the most were observed between0.742 to 2.79 feet of water. The least amount of seals were observed between 2.79 feet and 4.85 feet of water. 
+When examining water height and its relation to total abundance of seals, results were much different when compared to air temperature. The majority of seals were observed between 0 feet and 2.79 feet of water. Within this range, the most were observed between0.742 to 2.79 feet of water. The least amount of seals were observed between 2.79 feet and 4.85 feet of water. REASONING
+
+The highest number of harbor seals observed on land was when water heights were between 0.742 feet and 2.79 feet of water. The highest number observed in the water also occured between this range of water height. The least amount of harbor seals on land and water occurred at the same water height range between 2.79 feet and 4.85 feet. REASONING
 
 # Conclusion
 
